@@ -2071,3 +2071,294 @@ CREATE TABLE students (
 
 Чем длиннее становится этот разговор, тем выше вероятность, что ChatGPT упустит детали из предыдущих сообщений. Перейдите на платный план, чтобы ChatGPT мог учитывать больше контекста в каждом разговоре.
 Перейти на Plus
+
+День 10. INSERT INTO — добавление данных
+Блок 2
+Работа с таблицами и данными
+
+1. Цель урока
+К концу урока ты научишься:
+- Добавлять одну запись в таблицу.
+- Добавлять несколько записей одним запросом.
+- Указывать столбцы явно.
+- Использовать DEFAULT и NULL.
+- Понимать, что произойдёт, если пропустить столбец.
+2. Теория
+2.1. Основной синтаксис INSERT INTO
+INSERT INTO название_таблицы (столбец1, столбец2)
+VALUES (значение1, значение2);
+
+
+Например, у нас есть таблица:
+CREATE TABLE users (
+    id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL,
+    age INTEGER,
+    city TEXT
+);
+
+
+Добавим пользователя:
+INSERT INTO users (id, name, age, city)
+VALUES (1, 'Alex', 25, 'Berlin');
+
+
+Что здесь происходит?
+- INSERT INTO users — добавляем запись в таблицу users.
+- (id, name, age, city) — указываем столбцы.
+- VALUES — задаём значения.
+- 'Alex' — текст обязательно заключается в одинарные кавычки.
+- 25 — число записывается без кавычек.
+2.2. Добавление нескольких записей
+Можно добавить несколько строк одним запросом:
+INSERT INTO users (id, name, age, city)
+VALUES
+    (1, 'Alex', 25, 'Berlin'),
+    (2, 'Maria', 30, 'Paris'),
+    (3, 'John', 22, 'London');
+
+
+Каждая пара скобок после VALUES — отдельная запись.
+2.3. Добавление данных не во все столбцы
+Допустим, мы хотим добавить пользователя, но не знаем его возраст:
+INSERT INTO users (id, name, city)
+VALUES (4, 'Anna', 'Madrid');
+
+
+Что будет с age?
+
+Если для столбца не задано значение по умолчанию и нет ограничения NOT NULL, PostgreSQL автоматически установит NULL.
+2.4. Использование NULL
+Можно явно указать NULL:
+INSERT INTO users (id, name, age, city)
+VALUES (5, 'David', NULL, 'Rome');
+
+
+Это означает, что возраст неизвестен или не указан.
+
+Важно: NULL пишется без кавычек.
+NULL     -- отсутствие значения
+'NULL'   -- обычный текст
+
+
+2.5. Использование DEFAULT
+Допустим, у нас есть таблица:
+CREATE TABLE products (
+    id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL,
+    price NUMERIC(10,2) DEFAULT 0,
+    is_available BOOLEAN DEFAULT TRUE
+);
+
+
+Добавим товар:
+INSERT INTO products (id, name)
+VALUES (1, 'Keyboard');
+
+
+PostgreSQL автоматически применит значения по умолчанию:
+- price = 0
+- is_available = TRUE
+Можно также явно написать:
+INSERT INTO products (id, name, price, is_available)
+VALUES (2, 'Mouse', DEFAULT, DEFAULT);
+
+
+2.6. RETURNING — получить добавленную запись
+В PostgreSQL есть очень полезная возможность:
+INSERT INTO users (id, name, age, city)
+VALUES (6, 'Emma', 28, 'Rome')
+RETURNING *;
+
+
+После вставки PostgreSQL вернёт добавленную строку.
+
+Можно вернуть только отдельные столбцы:
+INSERT INTO users (id, name)
+VALUES (7, 'Peter')
+RETURNING id, name;
+
+
+Это особенно полезно в backend-разработке.
+3. Практические примеры и типичные ошибки
+Ошибка №1. Не совпадает количество значений и столбцов.
+
+Неправильно:
+INSERT INTO users (id, name, age)
+VALUES (1, 'Alex');
+
+
+Указано три столбца, но передано только два значения.
+
+Ошибка №2. Текст без кавычек.
+
+Неправильно:
+INSERT INTO users (id, name)
+VALUES (1, Alex);
+
+
+Правильно:
+INSERT INTO users (id, name)
+VALUES (1, 'Alex');
+
+
+Ошибка №3. Попытка записать NULL в NOT NULL.
+INSERT INTO users (id, name)
+VALUES (1, NULL);
+
+
+Если name объявлен как TEXT NOT NULL, PostgreSQL отклонит вставку.
+
+Ошибка №4. Повторение PRIMARY KEY.
+
+Если запись с id = 1 уже существует, повторная вставка id = 1 вызовет ошибку уникальности.
+4. Практика — все задания сразу
+Выполни все 10 заданий. Ответы присылай одним сообщением, как мы договорились.
+Задание 1. Простая вставка
+Есть таблица:
+CREATE TABLE students (
+    id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL,
+    age INTEGER
+);
+
+
+Добавь студента:
+- id = 1
+- name = Alex
+- age = 22
+Задание 2. Несколько записей
+Добавь в таблицу students три записи одним запросом:
+id	name	age
+2	Maria	20
+3	John	24
+4	Anna	19
+Задание 3. Не все столбцы
+Есть таблица:
+CREATE TABLE employees (
+    id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL,
+    email TEXT,
+    salary NUMERIC(10,2)
+);
+
+
+Добавь сотрудника:
+- id = 1
+- name = Michael
+Остальные столбцы не указывай.
+Задание 4. Использование NULL
+Добавь в таблицу employees сотрудника:
+- id = 2
+- name = Sarah
+- email = NULL
+- salary = 3500.50
+Задание 5. Найди ошибку
+Исправь запрос:
+INSERT INTO students (id, name, age)
+VALUES
+    (5, 'Peter', 21),
+    (6, Maria, 23),
+    (7, 'David');
+
+
+Задание 6. DEFAULT
+Есть таблица:
+CREATE TABLE products (
+    id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL,
+    price NUMERIC(10,2) DEFAULT 100,
+    is_available BOOLEAN DEFAULT TRUE
+);
+
+
+Добавь товар:
+- id = 1
+- name = Laptop
+Остальные столбцы должны получить значения по умолчанию.
+Задание 7. Анализ
+Есть таблица:
+CREATE TABLE users (
+    id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL,
+    age INTEGER,
+    city TEXT
+);
+
+
+Что произойдёт при выполнении?
+INSERT INTO users (id, name)
+VALUES (1, 'Alex');
+
+
+Ответь:
+1. Добавится ли запись?
+2. Какое значение получит age?
+3. Какое значение получит city?
+Задание 8. RETURNING
+Напиши запрос, который добавляет в таблицу students запись:
+- id = 10
+- name = Emma
+- age = 21
+И возвращает все столбцы добавленной записи.
+Задание 9. Верно или неверно?
+1. Текстовые значения записываются в одинарных кавычках.
+2. NULL необходимо писать в кавычках.
+3. Одним INSERT можно добавить несколько строк.
+4. Если пропустить необязательный столбец без DEFAULT, он получит NULL.
+5. RETURNING позволяет получить добавленную запись.
+Задание 10. Самостоятельная задача
+Есть таблица:
+CREATE TABLE orders (
+    id INTEGER PRIMARY KEY,
+    customer_name TEXT NOT NULL,
+    product_name TEXT NOT NULL,
+    quantity INTEGER NOT NULL,
+    total_price NUMERIC(10,2),
+    status TEXT DEFAULT 'new'
+);
+
+
+Добавь три заказа одним запросом:
+id	customer_name	product_name	quantity	total_price
+1	Alex	Laptop	1	1200.00
+2	Maria	Mouse	2	50.00
+3	John	Keyboard	1	80.00
+Для всех трёх заказов статус должен установиться автоматически.
+5. Мини-тест
+После практики ответь на три вопроса:
+
+1. Что произойдёт, если пропустить столбец без DEFAULT и без NOT NULL?
+
+А) Ошибка.
+
+Б) Получит NULL.
+
+В) Получит 0.
+
+2. Как правильно записать текстовое значение?
+
+А) VALUES (1, Alex)
+
+Б) VALUES (1, 'Alex')
+
+В) VALUES (1, "Alex")
+
+3. Для чего используется RETURNING?
+
+А) Для удаления записи.
+
+Б) Для изменения записи.
+
+В) Для получения данных после вставки.
+6. Итог урока
+Сегодня мы познакомились с:
+- INSERT INTO
+- VALUES
+- Вставкой нескольких записей
+- NULL
+- DEFAULT
+- RETURNING
+Твоя задача: решить все 10 заданий и мини-тест. Я проверю каждый запрос, объясню ошибки и выставлю оценку из 50 баллов за практику.
+
+Не торопись, ученик. Сегодня мы учимся не просто писать SQL, а правильно наполнять базу данных.
